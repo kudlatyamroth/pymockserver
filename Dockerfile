@@ -33,4 +33,7 @@ EXPOSE 80
 
 ENV MODULE_NAME 'pymockserver.main'
 
+# numeric uid so Kubernetes can verify runAsNonRoot
+USER 1000
+
 CMD ["/start.sh"]

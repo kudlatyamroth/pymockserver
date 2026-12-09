@@ -7,9 +7,21 @@ metadata:
   annotations:
     "helm.sh/hook": test-success
 spec:
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    seccompProfile:
+      type: RuntimeDefault
   containers:
     - name: wget
       image: busybox
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop:
+            - ALL
       command: ['wget']
-      args:  ['{{ include "pymockserver.fullname" . }}:{{ .Values.service.port }}']
+      args:  ['-qO-', '{{ include "pymockserver.fullname" . }}:{{ .Values.service.port }}']
   restartPolicy: Never
