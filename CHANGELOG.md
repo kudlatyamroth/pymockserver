@@ -4,6 +4,12 @@
 
 
 
+## 2.4.0 (2026-12-09)
+
+### Feat
+
+- run as non-root and default helm chart to restricted pod security
+
 ## 2.3.0 (2026-07-29)
 
 ### Feat
