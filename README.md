@@ -342,3 +342,8 @@ A production-ready Docker image (Python 3.14 alpine, single uvicorn process) is
 provided via the `Dockerfile`. A Helm chart is available under `helm/pymockserver`,
 including readiness/liveness probes pointed at `/_meta/health` and support for mounting
 [fixture files](#fixtures) via the `fixtureFiles` value.
+
+The image runs as non-root (uid 1000). The chart defaults satisfy the Kubernetes Pod
+Security Standards "restricted" profile (non-root, read-only root filesystem, all
+capabilities dropped, `RuntimeDefault` seccomp) and the container listens on 8080; the
+Service still exposes `service.port` (default 80).
