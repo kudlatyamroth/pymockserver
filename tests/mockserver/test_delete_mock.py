@@ -197,3 +197,42 @@ def test_should_delete_everything(client, create_mock):
 
     get_response = client.get("/mockserver")
     assert get_response.json() == {}
+
+
+@pytest.mark.usefixtures("cleanup")
+def test_delete_by_path_removes_all_matching_queues(client, create_mock):
+    create_mock({"httpRequest": {"path": "/users"}})
+    create_mock({"httpRequest": {"path": "/users", "method": "POST"}})
+    for status in [200, 201]:
+        create_mock(
+            {
+                "httpRequest": {"path": "/users", "queryStringParameters": {"name": ["John"]}},
+                "httpResponse": {"statusCode": status},
+            }
+        )
+    create_mock({"httpRequest": {"path": "/users/1"}})
+    create_mock({"httpRequest": {"path": "/users2"}})
+
+    response = client.request("DELETE", "/mockserver?path_only=true", json={"path": "/users"})
+
+    assert response.status_code == 200
+    data = response.json()
+    assert len(data["removed"]) == 4
+    assert all(mock["request"]["path"] == "/users" for mock in data["removed"])
+    assert data["mocked"] == client.get("/mockserver").json()
+    assert client.get("/users").status_code == 404
+    assert client.post("/users").status_code == 404
+    assert client.get("/users?name=John").status_code == 404
+    assert client.get("/users/1").status_code == 200
+    assert client.get("/users2").status_code == 200
+
+
+@pytest.mark.usefixtures("cleanup")
+def test_delete_by_path_without_match_leaves_mocks_intact(client, create_mock):
+    create_mock({"httpRequest": {"path": "/users", "method": "POST"}})
+    before = client.get("/mockserver").json()
+
+    response = client.request("DELETE", "/mockserver?path_only=true", json={"path": "/missing"})
+
+    assert response.status_code == 200
+    assert response.json() == {"removed": None, "mocked": before}

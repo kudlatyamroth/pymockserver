@@ -44,6 +44,15 @@ def delete_mock(req_hash: str) -> MockedData | None:
     return db.delete(req_hash)
 
 
+def delete_mocks_by_path(path: str) -> MockedData | None:
+    removed: MockedData = []
+    # Iterate over a snapshot because each deletion changes the store.
+    for req_hash, queue in get_mocks().items():
+        if queue and queue[0].request.path == path:
+            removed.extend(delete_mock(req_hash) or [])
+    return removed or None
+
+
 def purge_mocks() -> None:
     db.clear()
     logger.info("Clear all mocks")
