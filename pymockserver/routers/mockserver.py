@@ -36,12 +36,19 @@ async def get_all_mocks() -> dict[str, MockedData]:
 
 
 @router.delete("/mockserver", status_code=HTTP_200_OK)
-async def delete_mock(http_request: HttpRequest) -> dict[str, dict[str, MockedData] | MockedData | None]:
+async def delete_mock(
+    http_request: HttpRequest, *, path_only: bool = False
+) -> dict[str, dict[str, MockedData] | MockedData | None]:
     """
-    Delete mock specified in request
+    Delete the queue for a request signature.
+
+    Set `path_only=true` to remove all methods and query variants at the exact path.
     """
-    req_hash = request_hash(http_request)
-    return {"removed": manager.delete_mock(req_hash), "mocked": manager.get_mocks()}
+    if path_only:
+        removed = manager.delete_mocks_by_path(http_request.path)
+    else:
+        removed = manager.delete_mock(request_hash(http_request))
+    return {"removed": removed, "mocked": manager.get_mocks()}
 
 
 @router.delete("/mockserver/reset", status_code=HTTP_200_OK)

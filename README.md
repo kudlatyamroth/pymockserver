@@ -146,6 +146,16 @@ curl --request DELETE "http://pymockserver/mockserver" --data '{
     }'
 ```
 
+To remove every queue at an exact path across all HTTP methods and query strings,
+set `path_only=true`. For example, the following request clears both `GET /users?name=John`
+and `POST /users` while keeping `/users/1` and `/users2`. The `removed` list includes
+all queued responses from the matching requests.
+
+```shell
+curl --request DELETE "http://pymockserver/mockserver?path_only=true" \
+    --header "Content-Type: application/json" --data '{"path": "/users"}'
+```
+
 Response `200 OK`:
 ```json
 { "removed": [ /* the deleted mocks, or null if nothing matched */ ], "mocked": { /* remaining mocks, same shape as GET /mockserver */ } }
